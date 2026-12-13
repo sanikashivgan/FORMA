@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" role="img" aria-label="aero-one-wireless">
+<defs>
+  <radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#1F2C40"/><stop offset="0.6" stop-color="#111722"/><stop offset="1" stop-color="#0C111B"/></radialGradient>
+  <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#397BFF" stop-opacity="0.38"/><stop offset="1" stop-color="#397BFF" stop-opacity="0"/></radialGradient>
+  <radialGradient id="floor" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity="0.65"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36D9E8" stop-opacity="0.9"/><stop offset="1" stop-color="#397BFF" stop-opacity="0.2"/></linearGradient>
+</defs>
+<rect width="800" height="800" fill="url(#bg)"/>
+<circle cx="400" cy="380" r="300" fill="url(#glow)"/>
+<circle cx="400" cy="400" r="318" fill="none" stroke="#263347" stroke-width="1.5" stroke-dasharray="2 10" opacity="0.8"/>
+<ellipse cx="400" cy="640" rx="260" ry="26" fill="url(#floor)"/>
+<defs><linearGradient id="hp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6598ff"/><stop offset="0.55" stop-color="#397BFF"/><stop offset="1" stop-color="#1f448c"/></linearGradient><linearGradient id="hpd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c85d7"/><stop offset="0.55" stop-color="#2e62cc"/><stop offset="1" stop-color="#193670"/></linearGradient></defs>
+<path d="M232 440 C232 190 568 190 568 440" fill="none" stroke="#1d3e80" stroke-width="34" stroke-linecap="round"/>
+<path d="M232 440 C232 190 568 190 568 440" fill="none" stroke="url(#hp)" stroke-width="22" stroke-linecap="round"/>
+<path d="M250 380 C262 250 538 250 550 380" fill="none" stroke="#92b6ff" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+<g>
+<rect x="156" y="352" width="116" height="214" rx="56" fill="url(#hp)"/>
+<rect x="528" y="352" width="116" height="214" rx="56" fill="url(#hp)"/>
+<rect x="156" y="352" width="116" height="214" rx="56" fill="none" stroke="url(#rim)" stroke-width="2.5"/>
+<rect x="528" y="352" width="116" height="214" rx="56" fill="none" stroke="url(#rim)" stroke-width="2.5"/>
+<ellipse cx="270" cy="459" rx="30" ry="86" fill="#0A0E15"/>
+<ellipse cx="530" cy="459" rx="30" ry="86" fill="#0A0E15"/>
+<circle cx="214" cy="459" r="22" fill="none" stroke="#36D9E8" stroke-width="3" opacity="0.9"/><circle cx="586" cy="459" r="22" fill="none" stroke="#36D9E8" stroke-width="3" opacity="0.9"/>
+</g>
+</svg>

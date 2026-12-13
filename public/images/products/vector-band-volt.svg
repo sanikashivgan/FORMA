@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" role="img" aria-label="vector-band">
+<defs>
+  <radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#1F2C40"/><stop offset="0.6" stop-color="#111722"/><stop offset="1" stop-color="#0C111B"/></radialGradient>
+  <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#397BFF" stop-opacity="0.38"/><stop offset="1" stop-color="#397BFF" stop-opacity="0"/></radialGradient>
+  <radialGradient id="floor" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity="0.65"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36D9E8" stop-opacity="0.9"/><stop offset="1" stop-color="#397BFF" stop-opacity="0.2"/></linearGradient>
+</defs>
+<rect width="800" height="800" fill="url(#bg)"/>
+<circle cx="400" cy="380" r="300" fill="url(#glow)"/>
+<circle cx="400" cy="400" r="318" fill="none" stroke="#263347" stroke-width="1.5" stroke-dasharray="2 10" opacity="0.8"/>
+<ellipse cx="400" cy="640" rx="260" ry="26" fill="url(#floor)"/>
+<defs><linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9f397"/><stop offset="0.55" stop-color="#A5F07A"/><stop offset="1" stop-color="#5b8443"/></linearGradient><linearGradient id="wtd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cb276"/><stop offset="0.55" stop-color="#6b9c4f"/><stop offset="1" stop-color="#3b562b"/></linearGradient></defs>
+<rect x="352" y="110" width="96" height="230" rx="40" fill="url(#wtd)"/>
+<rect x="352" y="460" width="96" height="230" rx="40" fill="url(#wtd)"/>
+<circle cx="400" cy="520" r="5" fill="#0A0E15" opacity="0.7"/><circle cx="400" cy="554" r="5" fill="#0A0E15" opacity="0.7"/><circle cx="400" cy="588" r="5" fill="#0A0E15" opacity="0.7"/><circle cx="400" cy="622" r="5" fill="#0A0E15" opacity="0.7"/>
+<rect x="325" y="270" width="150" height="260" rx="52" fill="url(#wt)"/>
+<rect x="325" y="270" width="150" height="260" rx="52" fill="none" stroke="url(#rim)" stroke-width="2.5"/>
+
+<rect x="339" y="284" width="122" height="232" rx="40" fill="#05070C"/>
+<circle cx="400" cy="400" r="46" fill="none" stroke="#1B2635" stroke-width="9"/>
+<path d="M 354 400 A 46 46 0 0 1 400 354" fill="none" stroke="#36D9E8" stroke-width="9" stroke-linecap="round"/>
+<path d="M 400 446 A 46 46 0 0 0 446 400" fill="none" stroke="#397BFF" stroke-width="9" stroke-linecap="round"/>
+<text x="400" y="412" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="30" fill="#F4F7FC">09:41</text>
+</svg>

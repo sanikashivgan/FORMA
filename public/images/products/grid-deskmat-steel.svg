@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" role="img" aria-label="grid-deskmat">
+<defs>
+  <radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#1F2C40"/><stop offset="0.6" stop-color="#111722"/><stop offset="1" stop-color="#0C111B"/></radialGradient>
+  <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#397BFF" stop-opacity="0.38"/><stop offset="1" stop-color="#397BFF" stop-opacity="0"/></radialGradient>
+  <radialGradient id="floor" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity="0.65"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36D9E8" stop-opacity="0.9"/><stop offset="1" stop-color="#397BFF" stop-opacity="0.2"/></linearGradient>
+</defs>
+<rect width="800" height="800" fill="url(#bg)"/>
+<circle cx="400" cy="380" r="300" fill="url(#glow)"/>
+<circle cx="400" cy="400" r="318" fill="none" stroke="#263347" stroke-width="1.5" stroke-dasharray="2 10" opacity="0.8"/>
+<ellipse cx="400" cy="640" rx="260" ry="26" fill="url(#floor)"/>
+<defs><linearGradient id="dm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6880a4"/><stop offset="0.55" stop-color="#3E5C8A"/><stop offset="1" stop-color="#22334c"/></linearGradient></defs>
+<polygon points="130,580 670,580 610,390 190,390" fill="#1f2e45"/>
+<polygon points="130,566 670,566 610,376 190,376" fill="url(#dm)"/>
+<polygon points="130,566 670,566 610,376 190,376" fill="none" stroke="url(#rim)" stroke-width="2.5"/>
+<polygon points="146,556 654,556 600,388 200,388" fill="none" stroke="#9faec5" stroke-width="1.5" stroke-dasharray="6 8" opacity="0.6"/>
+<line x1="220" y1="560" x2="280" y2="400" stroke="#788dad" stroke-width="1.2" opacity="0.35"/><line x1="280" y1="560" x2="320" y2="400" stroke="#788dad" stroke-width="1.2" opacity="0.35"/><line x1="340" y1="560" x2="360" y2="400" stroke="#788dad" stroke-width="1.2" opacity="0.35"/><line x1="400" y1="560" x2="400" y2="400" stroke="#788dad" stroke-width="1.2" opacity="0.35"/><line x1="460" y1="560" x2="440" y2="400" stroke="#788dad" stroke-width="1.2" opacity="0.35"/><line x1="520" y1="560" x2="480" y2="400" stroke="#788dad" stroke-width="1.2" opacity="0.35"/><line x1="580" y1="560" x2="520" y2="400" stroke="#788dad" stroke-width="1.2" opacity="0.35"/><line x1="176" y1="528" x2="624" y2="528" stroke="#788dad" stroke-width="1.2" opacity="0.35"/><line x1="192" y1="496" x2="608" y2="496" stroke="#788dad" stroke-width="1.2" opacity="0.35"/><line x1="208" y1="464" x2="592" y2="464" stroke="#788dad" stroke-width="1.2" opacity="0.35"/><line x1="224" y1="432" x2="576" y2="432" stroke="#788dad" stroke-width="1.2" opacity="0.35"/>
+<rect x="318" y="440" width="150" height="82" rx="40" fill="#253753" opacity="0.8"/>
+<rect x="468" y="440" width="26" height="82" rx="13" fill="#36D9E8" opacity="0.8"/>
+</svg>
