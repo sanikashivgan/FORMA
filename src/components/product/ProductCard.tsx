@@ -4,7 +4,8 @@ import { motion } from "framer-motion";
 import { Eye, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { useAddToCart } from "@/hooks/useAddToCart";
-import { useSelectedColor } from "@/hooks/useSelectedColor";
+import { useProductConfig } from "@/hooks/useProductConfig";
+import { productOptions } from "@/lib/models";
 import { cn } from "@/lib/cn";
 import { getCategory } from "@/data/products";
 import { useUIStore } from "@/store/ui";
@@ -23,7 +24,7 @@ interface Props {
 }
 
 export function ProductCard({ product, priority, className, imageSizes = "(min-width:1280px) 22vw, (min-width:768px) 33vw, 50vw" }: Props) {
-  const [colorId, setColor] = useSelectedColor(product);
+  const { colorId, setColor, options } = useProductConfig(product);
   const add = useAddToCart();
   const openQuickView = useUIStore((s) => s.openQuickView);
   const category = getCategory(product.category);
@@ -56,7 +57,7 @@ export function ProductCard({ product, priority, className, imageSizes = "(min-w
         <PriceTag price={product.price} originalPrice={product.originalPrice} />
         <div className="relative z-10 mt-1 flex items-center justify-between gap-3">
           {product.colors.length > 1 ? <ColorSwatches colors={product.colors} value={colorId} onChange={setColor} label={`${product.name} colour`} size="sm" /> : <span className="text-xs text-muted">{product.colors[0].name}</span>}
-          <button type="button" disabled={!product.inStock} onClick={() => add(product.id, colorId, 1)} aria-label={`Add ${product.name} to cart`} className="grid size-10 place-items-center rounded-full bg-accent text-bg transition-colors hover:bg-[#4f8bff] disabled:cursor-not-allowed disabled:bg-surface2 disabled:text-muted">
+          <button type="button" disabled={!product.inStock} onClick={() => add(product.id, colorId, 1, productOptions(product).length ? options : undefined)} aria-label={`Add ${product.name} to cart`} className="grid size-10 place-items-center rounded-full bg-accent text-bg transition-colors hover:bg-[#4f8bff] disabled:cursor-not-allowed disabled:bg-surface2 disabled:text-muted">
             <ShoppingBag className="size-[18px]" aria-hidden="true" />
           </button>
         </div>

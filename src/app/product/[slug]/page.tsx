@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const product = getProductBySlug(slug);
   if (!product) return { title: "Product not found" };
-  return { title: product.name, description: product.tagline };
+  return { title: product.name, description: product.tagline, openGraph: { title: `${product.name} · FORMA`, description: product.tagline, url: `/product/${product.slug}` }, twitter: { card: "summary_large_image", title: `${product.name} · FORMA`, description: product.tagline } };
 }
 
 export default async function ProductPage({ params }: PageProps) {

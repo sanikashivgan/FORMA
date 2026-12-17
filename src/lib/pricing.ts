@@ -1,4 +1,6 @@
 import { getProductById } from "@/data/products";
+import { cartLineKey, resolveOptionChoices, resolveOptionValues } from "@/lib/config";
+import { productOptions } from "@/lib/models";
 import type { CartItem, DeliveryMethodId, PaymentMethodId, ResolvedCartLine } from "@/types";
 
 export const MAX_QTY_PER_LINE = 10;
@@ -79,7 +81,17 @@ export function resolveCart(items: CartItem[]): ResolvedCartLine[] {
     const quantity = clampQuantity(item.quantity, product.stock);
     const unitPrice = product.price;
     const unitMrp = product.originalPrice ?? product.price;
-    lines.push({ item: { ...item, colorId: color.id, quantity }, product, color, unitPrice, unitMrp, lineTotal: unitPrice * quantity });
+    const optionValues = resolveOptionValues(product, item.options);
+    lines.push({
+      key: cartLineKey(product, color.id, optionValues),
+      item: { ...item, colorId: color.id, options: productOptions(product).length ? optionValues : undefined, quantity },
+      product,
+      color,
+      options: resolveOptionChoices(product, optionValues),
+      unitPrice,
+      unitMrp,
+      lineTotal: unitPrice * quantity,
+    });
   }
   return lines;
 }

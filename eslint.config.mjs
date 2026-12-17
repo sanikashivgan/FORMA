@@ -10,5 +10,5 @@ export default defineConfig([
       "@typescript-eslint/no-explicit-any": "error",
     },
   },
-  globalIgnores([".next/**", "node_modules/**", "scripts/**", "next-env.d.ts"]),
+  globalIgnores([".next/**", "node_modules/**", "scripts/**", "tests/**", "next-env.d.ts"]),
 ]);

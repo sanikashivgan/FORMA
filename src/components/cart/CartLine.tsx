@@ -10,7 +10,8 @@ import { ProductImage } from "../ui/ProductImage";
 import { QuantityStepper } from "../ui/QuantityStepper";
 
 export function CartLine({ line, compact = false, onNavigate }: { line: ResolvedCartLine; compact?: boolean; onNavigate?: () => void }) {
-  const { product, color, item } = line;
+  const { product, color, item, options } = line;
+  const fullName = `${product.name} (${[color.name, ...options.map((o) => o.choice.label)].join(", ")})`;
   const increment = useCartStore((s) => s.increment);
   const decrement = useCartStore((s) => s.decrement);
   const remove = useCartStore((s) => s.removeItem);
@@ -31,13 +32,18 @@ export function CartLine({ line, compact = false, onNavigate }: { line: Resolved
               <span className="inline-block size-3 rounded-full ring-1 ring-white/25" style={{ background: color.hex }} aria-hidden="true" />
               Colour: {color.name}
             </p>
+            {options.length ? (
+              <ul className="mt-1 space-y-0.5 text-xs text-muted" aria-label="Chosen options">
+                {options.map((o) => <li key={o.option.id}>{o.option.label}: <span className="text-ink/90">{o.choice.label}</span></li>)}
+              </ul>
+            ) : null}
           </div>
           <p className="shrink-0 text-sm font-semibold tabular-nums sm:text-base">{formatINR(line.lineTotal)}</p>
         </div>
         <p className="text-xs text-muted tabular-nums">{formatINR(line.unitPrice)} each</p>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-2">
-          <QuantityStepper size="sm" label={`${product.name} (${color.name})`} value={item.quantity} max={max} onDecrement={() => decrement(product.id, color.id)} onIncrement={() => increment(product.id, color.id)} />
-          <button type="button" onClick={() => remove(product.id, color.id)} aria-label={`Remove ${product.name} (${color.name}) from cart`} className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted transition-colors hover:bg-surface2 hover:text-[#FF8A96]">
+          <QuantityStepper size="sm" label={fullName} value={item.quantity} max={max} onDecrement={() => decrement(line.key)} onIncrement={() => increment(line.key)} />
+          <button type="button" onClick={() => remove(line.key)} aria-label={`Remove ${fullName} from cart`} className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted transition-colors hover:bg-surface2 hover:text-[#FF8A96]">
             <Trash2 className="size-4" aria-hidden="true" /> Remove
           </button>
         </div>

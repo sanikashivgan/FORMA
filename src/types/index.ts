@@ -17,7 +17,38 @@ export interface ProductColor {
   hex: string;
   /** Name of a KHR_materials_variants variant in the GLB that matches this colour. */
   modelVariant?: string;
+  /** For a GLB without variants: recolour the model towards this colour (null = keep the original look). */
+  modelTint?: string | null;
 }
+
+/** One choice inside a configuration option (e.g. "Velour" for "Ear cushions"). */
+export interface ConfigChoice {
+  id: string;
+  label: string;
+  /** Optional swatch colour; choices without one render as text buttons. */
+  hex?: string;
+}
+
+/** A product-specific customisation that changes the 3D model (finish, size, component…). The first choice is the default. */
+export interface ConfigOption {
+  id: string;
+  label: string;
+  /** What the control changes, shown as helper text. */
+  hint: string;
+  choices: ConfigChoice[];
+}
+
+export type ProceduralModelId =
+  | "headphones-aero"
+  | "headphones-nimbus"
+  | "headphones-halo"
+  | "watch-orbit"
+  | "band-vector"
+  | "shoe-apex"
+  | "speaker-monolith"
+  | "deskmat-grid"
+  | "lamp-lumen"
+  | "dock-one";
 
 export interface ProductImage {
   src: string;
@@ -27,8 +58,12 @@ export interface ProductImage {
 }
 
 export interface ProductModel {
-  /** Path under /public to a .glb/.gltf file. */
+  /** "glb" = third-party licensed file under /public/models; "procedural" = model built in code for FORMA. */
+  kind: "glb" | "procedural";
+  /** Path under /public to a .glb/.gltf file (empty for procedural models). */
   src: string;
+  /** Which procedural model to build (procedural only). */
+  modelId?: ProceduralModelId;
   /** True when the GLB ships material variants that map to `ProductColor.modelVariant`. */
   supportsVariants: boolean;
   /** Short credit line shown in the viewer and the README. */
@@ -59,6 +94,8 @@ export interface Product {
   /** Fictional demo count. */
   reviewCount: number;
   colors: ProductColor[];
+  /** Extra product-specific customisations (besides colour). */
+  options?: ConfigOption[];
   specs: ProductSpec[];
   images: ProductImage[];
   model?: ProductModel;
@@ -75,13 +112,23 @@ export interface Product {
 export interface CartItem {
   productId: string;
   colorId: string;
+  /** Chosen value per option id. Missing ids mean "default" (older saved carts have none). */
+  options?: Record<string, string>;
   quantity: number;
 }
 
+export interface ResolvedOption {
+  option: ConfigOption;
+  choice: ConfigChoice;
+}
+
 export interface ResolvedCartLine {
+  /** Stable identity of product + colour + every option choice. */
+  key: string;
   item: CartItem;
   product: Product;
   color: ProductColor;
+  options: ResolvedOption[];
   unitPrice: number;
   unitMrp: number;
   lineTotal: number;
@@ -106,6 +153,8 @@ export interface OrderLine {
   name: string;
   colorName: string;
   colorHex: string;
+  /** Chosen customisations, e.g. { label: "Ear cushions", value: "Velour" }. Absent on orders saved before options existed. */
+  options?: { label: string; value: string }[];
   image: string;
   quantity: number;
   unitPrice: number;

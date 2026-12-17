@@ -43,7 +43,7 @@ export function CartDrawer() {
         </div>
       ) : (
         <ul className="divide-y divide-line">
-          {lines.map((l) => <CartLine key={`${l.item.productId}-${l.item.colorId}`} line={l} compact onNavigate={close} />)}
+          {lines.map((l) => <CartLine key={l.key} line={l} compact onNavigate={close} />)}
         </ul>
       )}
     </Drawer>

@@ -10,8 +10,8 @@ export function useAddToCart() {
   const openCart = useUIStore((s) => s.openCart);
   const showToast = useUIStore((s) => s.showToast);
   return useCallback(
-    (productId: string, colorId: string, quantity = 1) => {
-      const result = addItem(productId, colorId, quantity);
+    (productId: string, colorId: string, quantity = 1, options?: Record<string, string>) => {
+      const result = addItem(productId, colorId, quantity, options);
       if (!result.ok) {
         showToast(result.message ?? "Could not add this item.");
         return false;

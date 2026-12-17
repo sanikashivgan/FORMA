@@ -47,6 +47,7 @@ export function buildOrder(input: { lines: ResolvedCartLine[]; shipping: Shippin
       name: l.product.name,
       colorName: l.color.name,
       colorHex: l.color.hex,
+      options: l.options.length ? l.options.map((o) => ({ label: o.option.label, value: o.choice.label })) : undefined,
       image: productImageSrc(l.product, l.color.id),
       quantity: l.item.quantity,
       unitPrice: l.unitPrice,

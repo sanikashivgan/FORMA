@@ -9,6 +9,7 @@ import { MotionProvider } from "@/components/providers/MotionProvider";
 import { StoreHydrator } from "@/components/providers/StoreHydrator";
 import { Toast } from "@/components/ui/Toast";
 import { WishlistDrawer } from "@/components/wishlist/WishlistDrawer";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const display = localFont({
@@ -25,8 +26,12 @@ const body = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "FORMA — Beyond Products. Experience Design.", template: "%s · FORMA" },
-  description: "FORMA is a frontend-only demo store with interactive 3D product viewing. No real payments or orders.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: `${SITE_NAME} — ${SITE_TAGLINE}`, template: `%s · ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: { type: "website", siteName: SITE_NAME, title: `${SITE_NAME} — ${SITE_TAGLINE}`, description: SITE_DESCRIPTION, locale: "en_IN" },
+  twitter: { card: "summary_large_image", title: `${SITE_NAME} — ${SITE_TAGLINE}`, description: SITE_DESCRIPTION },
 };
 
 export const viewport: Viewport = {

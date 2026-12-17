@@ -9,12 +9,12 @@ export function CheckoutSummary({ lines, totals, couponCode }: { lines: Resolved
       <h2 className="mb-5 text-xl font-semibold">Order summary</h2>
       <ul className="mb-5 space-y-4">
         {lines.map((l) => (
-          <li key={`${l.item.productId}-${l.item.colorId}`} className="flex items-center gap-3">
+          <li key={l.key} className="flex items-center gap-3">
             <div className="relative size-16 shrink-0 overflow-hidden rounded-xl border border-line bg-surface2">
               <ProductImage product={l.product} colorId={l.color.id} sizes="64px" className="h-full w-full object-cover" />
               <span className="absolute -right-0 -top-0 grid min-w-5 place-items-center rounded-bl-lg bg-accent px-1 text-[11px] font-bold leading-5 text-bg">{l.item.quantity}</span>
             </div>
-            <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{l.product.name}</p><p className="text-xs text-muted">{l.color.name}</p></div>
+            <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{l.product.name}</p><p className="text-xs text-muted">{[l.color.name, ...l.options.map((o) => o.choice.label)].join(" · ")}</p></div>
             <p className="text-sm tabular-nums">{formatINR(l.lineTotal)}</p>
           </li>
         ))}

@@ -5,7 +5,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { getCategory, getProductBySlug } from "@/data/products";
 import { useAddToCart } from "@/hooks/useAddToCart";
-import { useSelectedColor } from "@/hooks/useSelectedColor";
+import { useProductConfig } from "@/hooks/useProductConfig";
+import { cartLineKey, resolveOptionChoices } from "@/lib/config";
+import { hasModel } from "@/lib/models";
+import { resolveCart } from "@/lib/pricing";
 import { useCartStore } from "@/store/cart";
 import { useUIStore } from "@/store/ui";
 import { MAX_QTY_PER_LINE } from "@/lib/pricing";
@@ -19,10 +22,11 @@ import { Rating } from "../ui/Rating";
 import { WishlistButton } from "./WishlistButton";
 
 function QuickViewBody({ product, onClose }: { product: Product; onClose: () => void }) {
-  const [colorId, setColor] = useSelectedColor(product);
+  const { colorId, setColor, options } = useProductConfig(product);
+  const chosen = resolveOptionChoices(product, options);
   const [qty, setQty] = useState(1);
   const add = useAddToCart();
-  const inCart = useCartStore((s) => s.items.find((i) => i.productId === product.id && i.colorId === colorId)?.quantity ?? 0);
+  const inCart = useCartStore((s) => resolveCart(s.items).find((l) => l.key === cartLineKey(product, colorId, options))?.item.quantity ?? 0);
   const max = Math.max(1, Math.min(MAX_QTY_PER_LINE, product.stock) - inCart);
   const colorName = product.colors.find((c) => c.id === colorId)?.name;
 
@@ -40,11 +44,12 @@ function QuickViewBody({ product, onClose }: { product: Product; onClose: () => 
         <div className="flex flex-col gap-2">
           <p className="text-sm text-muted">Colour: <span className="font-medium text-ink">{colorName}</span></p>
           <ColorSwatches colors={product.colors} value={colorId} onChange={setColor} label={`${product.name} colour`} />
+          {chosen.length ? <p className="text-xs text-muted">{chosen.map((o) => `${o.option.label}: ${o.choice.label}`).join(" · ")} — change these in the 3D configurator.</p> : null}
         </div>
         {product.inStock ? (
           <div className="flex flex-wrap items-center gap-3">
             <QuantityStepper label={product.name} value={Math.min(qty, max)} max={max} onDecrement={() => setQty((q) => Math.max(1, q - 1))} onIncrement={() => setQty((q) => Math.min(max, q + 1))} />
-            <button type="button" className="btn-primary flex-1" disabled={max < 1 || inCart >= Math.min(MAX_QTY_PER_LINE, product.stock)} onClick={() => { if (add(product.id, colorId, Math.min(qty, max))) onClose(); }}>
+            <button type="button" className="btn-primary flex-1" disabled={max < 1 || inCart >= Math.min(MAX_QTY_PER_LINE, product.stock)} onClick={() => { if (add(product.id, colorId, Math.min(qty, max), chosen.length ? options : undefined)) onClose(); }}>
               Add to cart
             </button>
           </div>
@@ -54,8 +59,8 @@ function QuickViewBody({ product, onClose }: { product: Product; onClose: () => 
         <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
           <WishlistButton productId={product.id} productName={product.name} withLabel />
           <Link href={`/product/${product.slug}`} onClick={onClose} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent2 hover:underline">
-            {product.model ? <Box className="size-4" aria-hidden="true" /> : null}
-            {product.model ? "Open 3D configurator" : "Full details"} <ArrowRight className="size-4" aria-hidden="true" />
+            {hasModel(product) ? <Box className="size-4" aria-hidden="true" /> : null}
+            {hasModel(product) ? "Open 3D configurator" : "Full details"} <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
       </div>

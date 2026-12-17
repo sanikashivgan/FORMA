@@ -20,6 +20,12 @@
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
+  /* Product pages pin the 3D viewer under the header on small screens; keep focused/anchored elements clear of it. */
+  @media (max-width: 1023px) {
+    html:has([data-viewer-pin]) {
+      scroll-padding-top: calc(4rem + clamp(284px, 36dvh, 340px) + 1.5rem);
+    }
+  }
   body {
     @apply bg-bg font-sans text-ink antialiased;
     min-height: 100dvh;

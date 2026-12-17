@@ -1,10 +1,12 @@
 "use client";
 
-import { Canvas, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls, PerspectiveCamera, useGLTF, useProgress } from "@react-three/drei";
 import { Suspense, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentRef, type Ref } from "react";
-import { Box3, MathUtils, Vector3, type Material, type Mesh } from "three";
+import { Box3, Color, MathUtils, Vector3, type Material, type Mesh } from "three";
 import type { ProductModel } from "@/types";
+import { PROCEDURAL } from "./models/registry";
+import type { ModelProps } from "./models/kit";
 import type { ViewerRig } from "./viewerTypes";
 
 /** Drops drei's cached load (including a cached failure) so a retry actually re-requests the file. */
@@ -27,25 +29,74 @@ interface VariantMeshData {
   gltfExtensions?: { KHR_materials_variants?: { mappings?: VariantMapping[] } };
 }
 
+interface TintUniforms {
+  uTint: { value: Color };
+  uMix: { value: number };
+}
+
+/** Moves one material's tint uniforms a step towards the target; returns true while still moving. */
+function stepTint(u: TintUniforms, target: Color | null, k: number): boolean {
+  const goalMix = target ? 0.92 : 0;
+  const colourDelta = target ? Math.abs(u.uTint.value.r - target.r) + Math.abs(u.uTint.value.g - target.g) + Math.abs(u.uTint.value.b - target.b) : 0;
+  if (Math.abs(u.uMix.value - goalMix) < 0.004 && colourDelta < 0.004) {
+    u.uMix.value = goalMix;
+    if (target) u.uTint.value.copy(target);
+    return false;
+  }
+  if (target) u.uTint.value.lerp(target, k);
+  u.uMix.value += (goalMix - u.uMix.value) * k;
+  return true;
+}
+
 interface FittedModelProps {
   url: string;
   variantName?: string;
+  /** Hex colour for models with a single built-in material; null/undefined keeps the original look. */
+  tint?: string | null;
   onLoaded: (info: { height: number; variantsAvailable: boolean }) => void;
   onVariantApplied: (applied: boolean) => void;
 }
 
-function FittedModel({ url, variantName, onLoaded, onVariantApplied }: FittedModelProps) {
+function FittedModel({ url, variantName, tint, onLoaded, onVariantApplied }: FittedModelProps) {
   const gltf = useGLTF(url);
   const invalidate = useThree((st) => st.invalidate);
 
   const fitted = useMemo(() => {
     const object = gltf.scene.clone(true);
+    // Clone materials so tinting never mutates the cached glTF shared with other viewers.
+    const tintables: TintUniforms[] = [];
+    object.traverse((o) => {
+      const mesh = o as Mesh;
+      if (!mesh.isMesh) return;
+      const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      const cloned = list.map((m) => {
+        const c = m.clone();
+        const u: TintUniforms = { uTint: { value: new Color("#ffffff") }, uMix: { value: 0 } };
+        c.onBeforeCompile = (shader) => {
+          shader.uniforms.uTint = u.uTint;
+          shader.uniforms.uMix = u.uMix;
+          shader.fragmentShader = shader.fragmentShader
+            .replace("#include <common>", "#include <common>\nuniform vec3 uTint;\nuniform float uMix;")
+            .replace(
+              "#include <map_fragment>",
+              `#include <map_fragment>
+              float formaLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+              diffuseColor.rgb = mix(diffuseColor.rgb, uTint * (0.3 + 1.4 * formaLuma), uMix);`,
+            );
+        };
+        c.customProgramCacheKey = () => "forma-tint";
+        tintables.push(u);
+        return c;
+      });
+      mesh.material = Array.isArray(mesh.material) ? cloned : cloned[0];
+    });
     const box = new Box3().setFromObject(object);
     const size = box.getSize(new Vector3());
     const center = box.getCenter(new Vector3());
     const scale = TARGET_SIZE / Math.max(size.x, size.y, size.z);
     return {
       object,
+      tintables,
       scale,
       position: [-center.x * scale, -box.min.y * scale, -center.z * scale] as [number, number, number],
       height: size.y * scale,
@@ -60,6 +111,18 @@ function FittedModel({ url, variantName, onLoaded, onVariantApplied }: FittedMod
   useEffect(() => {
     onLoaded({ height: fitted.height, variantsAvailable: variantNames.length > 0 });
   }, [fitted.height, variantNames.length, onLoaded]);
+
+  // Ease towards the requested tint (colour + strength); keep rendering only while still moving.
+  const tintTarget = useMemo(() => (tint ? new Color(tint) : null), [tint]);
+  useEffect(() => {
+    invalidate();
+  }, [tintTarget, invalidate]);
+  useFrame((_, delta) => {
+    const k = 1 - Math.exp(-9 * Math.min(delta, 0.05));
+    let moving = false;
+    for (const u of fitted.tintables) if (stepTint(u, tintTarget, k)) moving = true;
+    if (moving) invalidate();
+  });
 
   // Apply KHR_materials_variants: swap each mesh's material to the one mapped for the chosen variant.
   useEffect(() => {
@@ -105,6 +168,22 @@ function FittedModel({ url, variantName, onLoaded, onVariantApplied }: FittedMod
   );
 }
 
+interface ProceduralProps extends ModelProps {
+  modelId: string;
+  onLoaded: (info: { height: number; variantsAvailable: boolean; fit?: number }) => void;
+}
+
+/** A model built in code (see ./models). Reports its fixed framing height once mounted. */
+function ProceduralModel({ modelId, hex, opts, onLoaded }: ProceduralProps) {
+  const spec = PROCEDURAL[modelId as keyof typeof PROCEDURAL];
+  useEffect(() => {
+    if (spec) onLoaded({ height: spec.height, variantsAvailable: false, fit: spec.fit });
+  }, [spec, onLoaded]);
+  if (!spec) throw new Error(`Unknown procedural model "${modelId}"`);
+  const Component = spec.component;
+  return <Component hex={hex} opts={opts} />;
+}
+
 function StudioLighting() {
   return (
     <>
@@ -139,14 +218,18 @@ function keepVerticalScroll(el: HTMLElement): () => void {
 interface RigProps {
   rig?: Ref<ViewerRig>;
   height: number;
+  fit: number;
   direction: [number, number, number];
   autoRotate: boolean;
   enableZoom: boolean;
   onInteract?: () => void;
 }
 
+/** Frames to keep rendering after motion stops so OrbitControls' damping can finish (see CameraRig). */
+const SETTLE_FRAMES = 90;
+
 /** Camera + constrained orbit controls + imperative API for the on-screen buttons and keyboard. */
-function CameraRig({ rig, height, direction, autoRotate, enableZoom, onInteract }: RigProps) {
+function CameraRig({ rig, height, fit, direction, autoRotate, enableZoom, onInteract }: RigProps) {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
   const gl = useThree((s) => s.gl);
   const camera = useThree((s) => s.camera);
@@ -155,7 +238,7 @@ function CameraRig({ rig, height, direction, autoRotate, enableZoom, onInteract 
 
   const target = useMemo(() => new Vector3(0, height * 0.5, 0), [height]);
   // Pull the camera back on narrow (portrait) viewports so the whole model stays in frame.
-  const home = useMemo(() => 5.6 * Math.max(1, 1.05 / aspect), [aspect]);
+  const home = useMemo(() => 5.6 * fit * Math.max(1, 1.05 / aspect), [aspect, fit]);
   const minDistance = home * 0.5;
   const maxDistance = home * 1.5;
 
@@ -175,8 +258,34 @@ function CameraRig({ rig, height, direction, autoRotate, enableZoom, onInteract 
     invalidate();
   }, [target, homePosition, height, camera, invalidate]);
 
+  // OrbitControls damping leaves a decaying rotation after auto-rotate stops or a drag ends. The canvas renders on
+  // demand and OrbitControls only requests another frame while a step is larger than its epsilon, so the loop used to
+  // stop a hair (~0.07°) before the motion finished and the remainder was applied on the next unrelated redraw.
+  // Keeping the loop alive for a fixed number of frames lets the ease-out finish (0.92^90 ≈ 0.05% of the tail left).
+  const settleFrames = useRef(0);
+  const wasRotating = useRef(autoRotate);
+  useEffect(() => {
+    if (wasRotating.current && !autoRotate) {
+      settleFrames.current = SETTLE_FRAMES;
+      invalidate();
+    }
+    wasRotating.current = autoRotate;
+  }, [autoRotate, invalidate]);
+  useFrame(() => {
+    if (settleFrames.current > 0) {
+      settleFrames.current -= 1;
+      invalidate();
+    }
+  });
   // Allow vertical page scroll over the canvas on touch devices; horizontal drags still rotate.
-  useEffect(() => keepVerticalScroll(gl.domElement), [gl]);
+  const connected = useThree((st) => st.events.connected) as HTMLElement | undefined;
+  useEffect(() => {
+    // OrbitControls attaches to R3F's event source (the canvas wrapper), not only the canvas, and every ancestor's
+    // touch-action intersects, so both must allow vertical panning.
+    const stops = [keepVerticalScroll(gl.domElement)];
+    if (connected && connected !== gl.domElement) stops.push(keepVerticalScroll(connected));
+    return () => stops.forEach((stop) => stop());
+  }, [gl, connected]);
 
   useImperativeHandle(
     rig,
@@ -233,6 +342,10 @@ function CameraRig({ rig, height, direction, autoRotate, enableZoom, onInteract 
       autoRotate={autoRotate}
       autoRotateSpeed={1.1}
       onStart={onInteract}
+      onEnd={() => {
+        settleFrames.current = SETTLE_FRAMES;
+        invalidate();
+      }}
     />
   );
 }
@@ -252,6 +365,11 @@ function LoadingOverlay() {
 export interface ModelCanvasProps {
   model: ProductModel;
   variantName?: string;
+  tint?: string | null;
+  /** Hex of the selected colour (procedural models paint themselves with it). */
+  hex: string;
+  /** Resolved option choices (option id → choice id). */
+  opts: Record<string, string>;
   mode: "hero" | "detail";
   autoRotate: boolean;
   inView: boolean;
@@ -261,8 +379,9 @@ export interface ModelCanvasProps {
   onInteract?: () => void;
 }
 
-export function ModelCanvas({ model, variantName, mode, autoRotate, inView, rig, onVariantStatus, onError, onInteract }: ModelCanvasProps) {
+export function ModelCanvas({ model, variantName, tint, hex, opts, mode, autoRotate, inView, rig, onVariantStatus, onError, onInteract }: ModelCanvasProps) {
   const [height, setHeight] = useState(1.2);
+  const [fit, setFit] = useState(1);
   const [ready, setReady] = useState(false);
   const alive = useRef(true);
   useEffect(() => {
@@ -273,8 +392,9 @@ export function ModelCanvas({ model, variantName, mode, autoRotate, inView, rig,
   }, []);
 
   const onLoaded = useCallback(
-    (info: { height: number; variantsAvailable: boolean }) => {
+    (info: { height: number; variantsAvailable: boolean; fit?: number }) => {
       setHeight(info.height);
+      setFit(info.fit ?? 1);
       setReady(true);
       if (!info.variantsAvailable) onVariantStatus?.({ available: false, applied: null });
     },
@@ -302,14 +422,18 @@ export function ModelCanvas({ model, variantName, mode, autoRotate, inView, rig,
         <PerspectiveCamera makeDefault fov={FOV} near={0.1} far={60} position={[0, 2, 5]} />
         <StudioLighting />
         <Suspense fallback={null}>
-          <FittedModel url={model.src} variantName={variantName} onLoaded={onLoaded} onVariantApplied={onVariantApplied} />
+          {model.kind === "procedural" && model.modelId ? (
+            <ProceduralModel modelId={model.modelId} hex={hex} opts={opts} onLoaded={onLoaded} />
+          ) : (
+            <FittedModel url={model.src} variantName={variantName} tint={tint} onLoaded={onLoaded} onVariantApplied={onVariantApplied} />
+          )}
           <ContactShadows position={[0, 0.001, 0]} opacity={0.55} scale={9} blur={2.6} far={3} resolution={512} frames={1} color="#000000" />
           <mesh rotation-x={-Math.PI / 2} position={[0, 0.002, 0]}>
             <ringGeometry args={[1.75, 1.77, 96]} />
             <meshBasicMaterial color="#36D9E8" transparent opacity={0.35} />
           </mesh>
         </Suspense>
-        <CameraRig rig={rig} height={height} direction={model.cameraDirection} autoRotate={autoRotate && inView} enableZoom={mode === "detail"} onInteract={onInteract} />
+        <CameraRig rig={rig} height={height} fit={fit} direction={model.cameraDirection} autoRotate={autoRotate && inView} enableZoom={mode === "detail"} onInteract={onInteract} />
       </Canvas>
       {ready ? null : <LoadingOverlay />}
     </div>

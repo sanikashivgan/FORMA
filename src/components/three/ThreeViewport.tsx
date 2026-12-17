@@ -3,7 +3,9 @@
 import { useReducedMotion } from "framer-motion";
 import { Pause, Play, RotateCcw, RotateCw, ZoomIn, ZoomOut, Undo2, ImageIcon } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { resolveOptionValues } from "@/lib/config";
+import { hasModel } from "@/lib/models";
 import { cn } from "@/lib/cn";
 import { isWebGLAvailable } from "@/lib/webgl";
 import type { Product } from "@/types";
@@ -26,14 +28,18 @@ const noopSubscribe = () => () => {};
 interface Props {
   product: Product;
   colorId: string;
+  /** Extra option choices (option id → choice id); defaults apply to anything missing. */
+  options?: Record<string, string>;
   mode?: "hero" | "detail";
   className?: string;
+  /** On small screens, use a short stage so the viewer can stay pinned while the page scrolls. */
+  compactOnMobile?: boolean;
   /** Called when the loaded model has no material variants (so the page can say colours are not 3D-previewable). */
   onVariantStatus?: (info: { available: boolean; applied: boolean | null }) => void;
 }
 
-export function ThreeViewport({ product, colorId, mode = "detail", className, onVariantStatus }: Props) {
-  const model = product.model;
+export function ThreeViewport({ product, colorId, options, mode = "detail", className, compactOnMobile = false, onVariantStatus }: Props) {
+  const model = hasModel(product) ? product.model : undefined;
   const reduced = useReducedMotion();
   // null on the server / first render, then a cached boolean. Avoids setState-in-effect and hydration mismatch.
   const webgl = useSyncExternalStore(noopSubscribe, () => isWebGLAvailable(), () => null);
@@ -65,6 +71,9 @@ export function ThreeViewport({ product, colorId, mode = "detail", className, on
     setUserPaused(true);
   }, []);
 
+  const hex = product.colors.find((c) => c.id === colorId)?.hex ?? product.colors[0].hex;
+  const opts = useMemo(() => resolveOptionValues(product, options), [product, options]);
+  const tint = model?.kind === "glb" && !model.supportsVariants ? product.colors.find((c) => c.id === colorId)?.modelTint ?? null : null;
   const variantName = model?.supportsVariants ? product.colors.find((c) => c.id === colorId)?.modelVariant : undefined;
   const autoRotate = !reduced && !userPaused;
   const show3D = Boolean(model) && webgl === true && failure === null;
@@ -106,13 +115,13 @@ export function ThreeViewport({ product, colorId, mode = "detail", className, on
         aria-label={show3D ? `Interactive 3D viewer for ${product.name}. Use arrow keys to rotate, plus and minus to zoom, zero to reset.` : `${product.name} product image`}
         tabIndex={show3D && mode === "detail" ? 0 : undefined}
         onKeyDown={onKeyDown}
-        className={cn("relative isolate overflow-hidden border border-line bg-surface", mode === "hero" ? "h-full min-h-[360px] rounded-[2rem]" : "aspect-square rounded-3xl lg:aspect-auto lg:h-[min(74dvh,720px)]")}
+        className={cn("relative isolate overflow-hidden border border-line bg-surface", mode === "hero" ? "h-full min-h-[360px] rounded-[2rem]" : compactOnMobile ? "h-[clamp(284px,36dvh,340px)] rounded-3xl lg:h-[min(74dvh,720px)]" : "aspect-square rounded-3xl lg:aspect-auto lg:h-[min(74dvh,720px)]")}
         style={{ backgroundImage: "radial-gradient(ellipse at 50% 38%, rgba(57,123,255,0.28), transparent 62%), radial-gradient(ellipse at 50% 100%, rgba(54,217,232,0.10), transparent 55%)" }}
       >
         <div className="grid-lines pointer-events-none absolute inset-0 -z-10 opacity-60" aria-hidden="true" />
         {show3D && model ? (
           <ModelErrorBoundary key={attempt} onError={handleError}>
-            <ModelCanvas model={model} variantName={variantName} mode={mode} autoRotate={autoRotate} inView={inView} rig={rig} onVariantStatus={onVariantStatus} onError={handleError} onInteract={handleInteract} />
+            <ModelCanvas model={model} variantName={variantName} tint={tint} hex={hex} opts={opts} mode={mode} autoRotate={autoRotate} inView={inView} rig={rig} onVariantStatus={onVariantStatus} onError={handleError} onInteract={handleInteract} />
           </ModelErrorBoundary>
         ) : webgl === null && model ? (
           <div className="absolute inset-0 grid place-items-center"><span className="skeleton size-40 rounded-full" /></div>
@@ -124,10 +133,10 @@ export function ThreeViewport({ product, colorId, mode = "detail", className, on
 
         {show3D && mode === "detail" ? (
           <>
-            <p className={cn("pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 rounded-full bg-bg/80 px-4 py-1.5 text-xs text-muted transition-opacity duration-500", interacted && "opacity-0")} aria-hidden="true">
+            <p className={cn("pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 rounded-full bg-bg/80 px-4 py-1.5 text-xs text-muted transition-opacity duration-500", compactOnMobile && "max-lg:top-auto max-lg:bottom-3 max-lg:left-[calc(50%-1.75rem)] max-lg:w-max max-lg:max-w-[calc(100%-6rem)] max-lg:text-center", interacted && "opacity-0")} aria-hidden="true">
               Drag to rotate · pinch or scroll to zoom
             </p>
-            <div role="toolbar" aria-label="3D viewer controls" className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-line bg-bg/90 p-1 shadow-lift">
+            <div role="toolbar" aria-label="3D viewer controls" className={cn("absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-line bg-bg/90 p-1 shadow-lift", compactOnMobile && "max-lg:bottom-auto max-lg:left-auto max-lg:right-2 max-lg:top-1/2 max-lg:-translate-y-1/2 max-lg:translate-x-0 max-lg:flex-col")}>
               <button type="button" className={toolBtn} aria-label="Rotate left" onClick={() => { setUserPaused(true); rig.current?.rotate(-0.4, 0); }}><RotateCcw className="size-[18px]" aria-hidden="true" /></button>
               <button type="button" className={toolBtn} aria-label="Rotate right" onClick={() => { setUserPaused(true); rig.current?.rotate(0.4, 0); }}><RotateCw className="size-[18px]" aria-hidden="true" /></button>
               <button type="button" className={toolBtn} aria-label="Zoom in" onClick={() => rig.current?.zoom(0.8)}><ZoomIn className="size-[18px]" aria-hidden="true" /></button>
@@ -152,8 +161,8 @@ export function ThreeViewport({ product, colorId, mode = "detail", className, on
 
       </div>
       {model && mode === "detail" ? (
-        <p className="px-1 text-xs leading-relaxed text-muted">
-          3D model: {model.credit}. License: {model.license}. Textures resized and compressed for the web.
+        <p className={cn("px-1 text-xs leading-relaxed text-muted", compactOnMobile && "max-lg:hidden")}>
+          3D model: {model.credit}. License: {model.license}.{model.kind === "glb" ? " Textures resized and compressed for the web." : ""}
         </p>
       ) : null}
     </div>

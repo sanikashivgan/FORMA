@@ -41,14 +41,14 @@ export function Hero() {
             <Words words={LINE_2} start={0.3} className="text-accent2" />
           </h1>
           <motion.p className="mt-6 max-w-lg text-base leading-relaxed text-muted sm:text-lg" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.65 }}>
-            Turn it, zoom in, change the colour. See the product properly before it reaches your cart. FORMA is a frontend-only demo store with real 3D models.
+            Turn it, zoom in, change the colour. See the product properly before it reaches your cart. FORMA is a frontend-only demo store. Five products have original 3D configurators and two use licensed 3D models; some customisation options are still being finished.
           </motion.p>
           <motion.div className="mt-8 flex flex-wrap items-center gap-3" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.8 }}>
             <Link href="/shop" className="btn-primary">Explore collection <ArrowRight className="size-4" aria-hidden="true" /></Link>
             <Link href="/product/stride-variant-s1" className="btn-ghost"><Box className="size-4" aria-hidden="true" /> Try the 3D configurator</Link>
           </motion.div>
           <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-line pt-6 text-sm">
-            {[["12", "Products"], ["2", "Live 3D models"], ["0", "Real payments"]].map(([n, l]) => (
+            {[["12", "Products"], ["7", "Interactive 3D models"], ["0", "Real payments"]].map(([n, l]) => (
               <div key={l}><dt className="sr-only">{l}</dt><dd className="font-display text-2xl font-semibold">{n}</dd><dd className="text-xs text-muted">{l}</dd></div>
             ))}
           </dl>

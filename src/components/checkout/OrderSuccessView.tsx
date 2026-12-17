@@ -47,12 +47,13 @@ export function OrderSuccessView() {
           <h2 id="items-title" className="mb-4 text-xl font-semibold">Items</h2>
           <ul className="divide-y divide-line">
             {order.lines.map((l) => (
-              <li key={`${l.productId}-${l.colorName}`} className="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
+              <li key={`${l.productId}-${l.colorName}-${(l.options ?? []).map((o) => o.value).join("-")}`} className="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={l.image} alt="" width={64} height={64} className="size-16 shrink-0 rounded-xl border border-line object-cover" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium"><Link href={`/product/${l.slug}`} className="hover:text-accent2">{l.name}</Link></p>
                   <p className="flex items-center gap-2 text-xs text-muted"><span className="inline-block size-3 rounded-full ring-1 ring-white/25" style={{ background: l.colorHex }} aria-hidden="true" />{l.colorName} · Qty {l.quantity}</p>
+                  {l.options?.length ? <p className="text-xs text-muted">{l.options.map((o) => `${o.label}: ${o.value}`).join(" · ")}</p> : null}
                 </div>
                 <p className="text-sm tabular-nums">{formatINR(l.lineTotal)}</p>
               </li>

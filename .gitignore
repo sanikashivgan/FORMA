@@ -1,20 +1,30 @@
+# dependencies and build output
 node_modules
 .next
 out
 *.tsbuildinfo
 next-env.d.ts
-.env*.local
-.DS_Store
 
-# Environment variables and secrets
-.env*
+# local environment and secrets
+.env
+.env.*
 !.env.example
 
-# Vercel
-.vercel/
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea
+.vscode
 
-# Test outputs and logs
-coverage/
+# generated test artefacts (screenshots, result JSON, logs)
+tests/results/
+tests/shots/
+tests/logs/
 playwright-report/
 test-results/
+
+# temporary files written by coding agents / dev tooling
+AGENTS.md
+CLAUDE.md
+.claude/
 *.log

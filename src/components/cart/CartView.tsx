@@ -31,7 +31,7 @@ export function CartView() {
           <section aria-labelledby="cart-items-title" className="min-w-0">
             <h2 id="cart-items-title" className="sr-only">Items in your cart</h2>
             <ul className="divide-y divide-line rounded-3xl border border-line bg-surface px-5 py-5 sm:px-7">
-              {lines.map((l) => <CartLine key={`${l.item.productId}-${l.item.colorId}`} line={l} />)}
+              {lines.map((l) => <CartLine key={l.key} line={l} />)}
             </ul>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
               <Link href="/shop" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent2 hover:underline"><ArrowLeft className="size-4" aria-hidden="true" /> Continue shopping</Link>

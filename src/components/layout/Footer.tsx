@@ -27,6 +27,7 @@ export function Footer() {
             <li><Link className="text-muted hover:text-ink" href="/product/stride-variant-s1">3D sneaker configurator</Link></li>
             <li><Link className="text-muted hover:text-ink" href="/product/pulse-radio-r1">3D speaker viewer</Link></li>
             <li><Link className="text-muted hover:text-ink" href="/cart">Cart</Link></li>
+            <li><Link className="text-muted hover:text-ink" href="/orders">Demo order history</Link></li>
           </ul>
         </nav>
       </div>
@@ -39,7 +40,7 @@ export function Footer() {
             <a className="underline decoration-line underline-offset-2 hover:text-ink" href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>;
             “Materials Variants Shoe” © 2021 Shopify,{" "}
             <a className="underline decoration-line underline-offset-2 hover:text-ink" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
-            {" "}(textures resized and compressed). Product names, ratings and review counts are fictional.
+            {" "}(textures resized and compressed). The Aero One Wireless, Nimbus ANC, Halo Studio, Orbit S2 and Vector Band 3D models are original FORMA models built in code, with no third-party assets. Product names, ratings and review counts are fictional.
           </p>
           <p>© 2026 FORMA demo. Not a real store.</p>
         </div>

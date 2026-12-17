@@ -2,14 +2,35 @@
   "name": "forma",
   "version": "1.0.0",
   "private": true,
-  "description": "FORMA — a frontend-only 3D e-commerce demo. Beyond Products. Experience Design.",
+  "description": "FORMA \u2014 a frontend-only 3D e-commerce demo. Beyond Products. Experience Design.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "art": "node scripts/generate-product-art.mjs"
+    "art": "node scripts/generate-product-art.mjs",
+    "test:e2e": "node tests/run.js",
+    "test:e2e:one": "node tests/run.js",
+    "test:install-browser": "playwright install chromium",
+    "test:serve": "next start -p 3100",
+    "test:s1": "node tests/run.js s1_home_shop",
+    "test:s2": "node tests/run.js s2_3d",
+    "test:s3": "node tests/run.js s3_commerce",
+    "test:s4": "node tests/run.js s4_fallback",
+    "test:s5": "node tests/run.js s5_shoe_colours",
+    "test:s6": "node tests/run.js s6_nav_a11y",
+    "test:s7": "node tests/run.js s7_responsive",
+    "test:s8": "node tests/run.js s8_aero",
+    "test:s9": "node tests/run.js s9_cards_quickview",
+    "test:s10": "node tests/run.js s10_orders",
+    "test:s11": "node tests/run.js s11_assets",
+    "test:s12": "node tests/run.js s12_phase1",
+    "test:s13": "node tests/run.js s13_nimbus",
+    "test:s14": "node tests/run.js s14_halo",
+    "test:s15": "node tests/run.js s15_orbit",
+    "test:s16": "node tests/run.js s16_vector",
+    "test:s17": "node tests/run.js s17_orders_page"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",
@@ -29,10 +50,16 @@
     "@types/react-dom": "19.3.0",
     "@types/three": "0.187.0",
     "autoprefixer": "10.7.1",
+    "axe-core": "4.14.1",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.1",
+    "playwright": "1.63.0",
+    "pngjs": "7.0.0",
     "postcss": "8.5.34",
     "tailwindcss": "3.4.19",
     "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=20.9.0"
   }
 }
