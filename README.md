@@ -2,13 +2,15 @@
 
 **Beyond Products. Experience Design.**
 
-FORMA is a modern, frontend-focused 3D e-commerce showcase built with Next.js, React, TypeScript, and Three.js. It combines interactive 3D product visualization with a premium shopping interface.
+FORMA is a modern 3D e-commerce showcase built with Next.js, React, TypeScript, and Three.js. It combines interactive product visualization with a premium shopping interface.
 
-The project explores how immersive 3D experiences can improve product discovery, customization, and online shopping interactions.
+The project explores how immersive 3D experiences can enhance product discovery, customization, and online shopping interactions.
+
+> **Project Status:** Frontend-focused application under development. Selected products currently have configured 3D models. 3D model coverage is not yet complete across the entire product catalog.
 
 ---
 
-## Project Overview
+## 1. Project Overview
 
 | Detail | Information |
 |---|---|
@@ -16,26 +18,39 @@ The project explores how immersive 3D experiences can improve product discovery,
 | Category | 3D E-Commerce Web Application |
 | Application Type | Frontend-focused demo |
 | Framework | Next.js 16 |
-| Library | React 19 |
+| UI Library | React 19 |
 | Language | TypeScript |
-| 3D Rendering | Three.js, React Three Fiber |
+| 3D Rendering | Three.js |
+| React 3D Integration | React Three Fiber |
+| 3D Utilities | Drei |
 | State Management | Zustand |
 | Animations | Framer Motion |
-| Testing | Playwright, axe-core |
 | Styling | Tailwind CSS |
+| Testing | Playwright, axe-core |
 | Repository | https://github.com/sanikashivgan/FORMA |
 | Deployment | Pending |
 
-## Key Features
+---
 
-### 1. Interactive 3D Product Experience
-- Interactive 3D product visualization.
+## 2. Key Features
+
+### Interactive 3D Product Experience
+
+- Interactive 3D product visualization for selected products.
 - Product rotation and zoom controls.
-- Product customization and colour selection.
-- 3D rendering with Three.js and React Three Fiber.
-- Fallback handling for unsupported or unavailable 3D experiences.
+- Product colour and configuration options where supported.
+- Three.js-based 3D rendering.
+- React Three Fiber integration.
+- Fallback handling for unavailable 3D experiences.
 
-### 2. E-Commerce Functionality
+**3D Model Coverage**
+
+3D model integration is currently available only for selected products.
+
+Not every product in the catalog has a dedicated 3D model configured. Additional models and product-specific 3D experiences are planned for future development.
+
+### E-Commerce Functionality
+
 - Product listing and product detail pages.
 - Shopping cart.
 - Add and remove products.
@@ -43,25 +58,29 @@ The project explores how immersive 3D experiences can improve product discovery,
 - Wishlist functionality.
 - Product configuration and customization.
 - Checkout interface.
-- Order success and order history interfaces.
+- Order success interface.
+- Order history interface.
 
-### 3. User Interface
-- Modern, premium visual design.
-- Responsive layouts for different screen sizes.
+### User Interface
+
+- Premium, modern visual design.
+- Responsive layouts.
 - Reusable UI components.
 - Product cards and quick-view interactions.
 - Navigation and accessibility considerations.
+- Animated UI interactions.
 
-### 4. Additional Features
+### Additional Features
+
 - Custom error handling pages.
 - SEO metadata.
 - Open Graph and Twitter preview images.
 - Sitemap and robots.txt.
-- Product artwork and attribution documentation.
+- Product artwork and asset attribution documentation.
 
 ---
 
-## Technology Stack
+## 3. Technology Stack
 
 | Technology | Purpose |
 |---|---|
@@ -70,7 +89,7 @@ The project explores how immersive 3D experiences can improve product discovery,
 | TypeScript | Type safety |
 | Three.js | 3D rendering |
 | React Three Fiber | React integration for Three.js |
-| Drei | 3D utilities |
+| Drei | 3D rendering utilities |
 | Zustand | Client-side state management |
 | Framer Motion | UI animations |
 | Tailwind CSS | Styling |
@@ -79,17 +98,24 @@ The project explores how immersive 3D experiences can improve product discovery,
 
 ---
 
-## Project Structure
+## 4. Project Structure
 
 ```text
 FORMA/
 ├── public/
-│   └── images/
-│       └── products/
+│   ├── images/
+│   │   └── products/
+│   └── models/
 ├── scripts/
 │   └── generate-product-art.mjs
 ├── src/
 │   ├── app/
+│   │   ├── cart/
+│   │   ├── checkout/
+│   │   ├── orders/
+│   │   ├── product/
+│   │   ├── shop/
+│   │   └── ...
 │   ├── components/
 │   │   ├── cart/
 │   │   ├── checkout/
@@ -99,6 +125,7 @@ FORMA/
 │   │   ├── product/
 │   │   ├── shop/
 │   │   ├── three/
+│   │   ├── ui/
 │   │   └── wishlist/
 │   ├── data/
 │   ├── hooks/
@@ -106,6 +133,7 @@ FORMA/
 │   ├── store/
 │   └── types/
 ├── tests/
+├── ATTRIBUTIONS.md
 ├── package.json
 ├── next.config.mjs
 └── README.md
@@ -113,7 +141,7 @@ FORMA/
 
 ---
 
-## Getting Started
+## 5. Getting Started
 
 ### Prerequisites
 
@@ -121,25 +149,25 @@ FORMA/
 - npm.
 - Git.
 
-### 1. Clone the Repository
+### Clone the Repository
 
 ```bash
 git clone https://github.com/sanikashivgan/FORMA.git
 ```
 
-### 2. Navigate to the Project
+### Navigate to the Project
 
 ```bash
 cd FORMA
 ```
 
-### 3. Install Dependencies
+### Install Dependencies
 
 ```bash
 npm install
 ```
 
-### 4. Start Development Server
+### Start Development Server
 
 ```bash
 npm run dev
@@ -151,7 +179,7 @@ Open:
 http://localhost:3000
 ```
 
-### 5. Production Build
+### Production Build
 
 ```bash
 npm run build
@@ -160,7 +188,7 @@ npm run start
 
 ---
 
-## Testing
+## 6. Testing
 
 FORMA includes Playwright-based end-to-end test suites covering:
 
@@ -171,9 +199,10 @@ FORMA includes Playwright-based end-to-end test suites covering:
 - Product colour selection.
 - Navigation and accessibility.
 - Responsive layouts.
-- Additional product and order experiences.
+- Additional product experiences.
+- Order-related pages.
 
-Available commands:
+### Available Commands
 
 ```bash
 npm run typecheck
@@ -193,81 +222,135 @@ npm run test:e2e
 | E2E S2 | Suite crashed due to 3D readiness timeout |
 | E2E S3 | 58/59 passed |
 | E2E S4 | 14/18 passed |
-| Other E2E suites | Full results pending |
+| Remaining E2E suites | Full results not yet verified |
+| Production deployment | Pending |
 
-**Known limitations:** Some 3D model requests currently fail, including missing or invalid GLB assets. These issues require investigation before claiming full production readiness.
+**Known testing issues:**
 
-The test results above are from the current local test run, not a complete production test report.
+- Some 3D model requests fail because of missing or invalid GLB assets.
+- Some 3D readiness tests time out.
+- A few commerce and fallback tests still fail.
+- Further regression testing is required.
+
+These results represent the current local test run, not a complete production verification.
 
 ---
 
-## Strengths
+## 7. Project Strengths
 
 - Immersive 3D product visualization.
-- Strong visual presentation and product-focused UI.
-- Modern React and Next.js architecture.
+- Modern product-focused UI/UX.
+- Next.js and React architecture.
 - TypeScript-based development.
 - Reusable component structure.
-- Client-side shopping interactions.
-- Multiple end-to-end test suites.
+- Interactive shopping cart and wishlist.
+- Product customization capabilities.
+- Multiple automated E2E test suites.
 - SEO and metadata support.
-- Expandable architecture for future backend integration.
-
-## Current Limitations
-
-- No fully integrated backend yet.
-- No verified production database.
-- No verified real user authentication.
-- No verified real payment gateway.
-- No verified server-side order processing.
-- Current cart, wishlist, and order behaviour should not be represented as production-grade persistent commerce without further verification.
-- Some 3D assets have loading issues.
-- A portion of the E2E tests still fail or crash.
-- Production deployment and live URL are pending.
-
-FORMA is currently a frontend-focused e-commerce demonstration, not a complete production commerce platform.
+- Extensible structure for future backend integration.
 
 ---
 
-## Future Improvements
+## 8. Current Limitations
+
+FORMA is currently a frontend-focused e-commerce demonstration. It is not yet a complete production e-commerce platform.
+
+### 3D Limitations
+
+- Only selected products currently have configured 3D models.
+- Not all catalog products have dedicated 3D assets.
+- Some GLB model loading requests currently fail.
+- Additional model integration and optimization are required.
+
+### Backend Limitations
+
+- No fully integrated backend.
+- No verified production database.
+- No verified real user authentication.
+- No verified server-side order processing.
+- No verified inventory management.
+- No real payment gateway integration.
+
+### Testing and Deployment Limitations
+
+- Some E2E tests currently fail or crash.
+- Full production testing has not been completed.
+- Deployment and live URL are pending.
+
+---
+
+## 9. Future Development Roadmap
 
 ### Phase 1 — Production Deployment
-- Deploy using Vercel.
-- Verify all pages on the production URL.
-- Fix 3D asset loading and fallback issues.
+
+- Deploy the frontend using Vercel.
+- Verify all application routes.
+- Fix 3D asset loading issues.
+- Test responsive layouts.
 - Perform production smoke testing.
 
-### Phase 2 — Backend Integration
-- Add secure user authentication.
+### Phase 2 — Complete 3D Product Coverage
+
+- Configure additional product-specific 3D models.
+- Improve model loading reliability.
+- Optimize model sizes and rendering performance.
+- Improve fallback experiences for products without 3D assets.
+
+### Phase 3 — Backend Integration
+
+- Implement secure user authentication.
 - Integrate a database.
-- Implement persistent cart and wishlist.
+- Add persistent cart and wishlist.
 - Store customer orders.
 - Add server-side product and inventory management.
+- Implement secure API endpoints.
 
-### Phase 3 — Real E-Commerce Capabilities
+### Phase 4 — Real E-Commerce Capabilities
+
 - Integrate a payment gateway.
 - Implement secure checkout.
 - Add order tracking.
-- Add admin/product management.
+- Build product and order administration.
 - Implement server-side validation and authorization.
 
-### Phase 4 — Optimization
-- Optimize 3D models and assets.
-- Improve loading performance.
-- Strengthen accessibility.
+### Phase 5 — Optimization
+
+- Optimize application performance.
+- Improve accessibility.
 - Expand automated test coverage.
+- Improve error handling and monitoring.
+- Optimize 3D loading and rendering.
 
 ---
 
-## License and Asset Attribution
+## 10. Backend Integration Possibilities
 
-This project includes third-party 3D assets. Refer to [ATTRIBUTIONS.md](./ATTRIBUTIONS.md) for their respective creators and license information.
+The existing frontend can be extended with a backend without creating a new repository.
 
-Do not assume all third-party assets are covered by the same license.
+Potential backend technologies:
+
+| Technology | Possible Use |
+|---|---|
+| Supabase | Authentication, PostgreSQL database, storage |
+| Firebase | Authentication, Firestore, storage |
+| Next.js Route Handlers | Server-side APIs |
+| Payment Gateway | Secure payment processing |
+
+Backend selection and integration are planned future improvements, not current implemented features.
 
 ---
 
-## Author
+## 11. License and Asset Attribution
+
+This project includes third-party 3D assets and other resources.
+
+Refer to [ATTRIBUTIONS.md](./ATTRIBUTIONS.md) for creator credits and applicable license information.
+
+Third-party assets may have different licenses. Their respective terms must be followed.
+
+---
+
+## 12. Author
 
 **Sanika Shivgan**
 
@@ -275,6 +358,9 @@ B.Tech — Electronics and Telecommunication Engineering
 
 GitHub: https://github.com/sanikashivgan
 
+Project Repository: https://github.com/sanikashivgan/FORMA
+
 ---
 
-*FORMA is a learning and portfolio project exploring immersive 3D experiences in modern e-commerce.*
+*FORMA is a portfolio and learning project exploring immersive 3D product experiences in modern e-commerce.*
+
